@@ -1,0 +1,35 @@
+name: OpusClip Clone
+
+on:
+  workflow_dispatch:
+    inputs:
+      youtube_url:
+        description: 'YouTube Video Linki'
+        required: true
+      language:
+        description: 'Yorum Dili (en veya tr)'
+        required: true
+        default: 'en'
+
+jobs:
+  build-clip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Bağımlılıkları Kur
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          pip install yt-dlp faster-whisper edge-tts google-generativeai
+      - name: Klibi Üret
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python opus_clone.py "${{ github.event.inputs.youtube_url }}" "${{ github.event.inputs.language }}"
+      - name: Videoyu Yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: hazir-opus-short
+          path: opus_short.mp4
